@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8087}
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/crm_db}
+    username: ${SPRING_DATASOURCE_USERNAME:crm_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:crm_pass}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: reporting_schema
+
+services:
+  conversation-url: ${CONVERSATION_SERVICE_URL:http://conversation-service:8083}
+  customer-url: ${CUSTOMER_SERVICE_URL:http://customer-service:8082}
+  ticket-url: ${TICKET_SERVICE_URL:http://ticket-service:8085}

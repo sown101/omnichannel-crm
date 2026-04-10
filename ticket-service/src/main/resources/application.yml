@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8085}
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/crm_db}
+    username: ${SPRING_DATASOURCE_USERNAME:crm_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:crm_pass}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ticket_schema
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

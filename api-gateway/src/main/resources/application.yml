@@ -1,0 +1,100 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/api/auth/**
+
+        - id: customer-service
+          uri: http://customer-service:8082
+          predicates:
+            - Path=/api/customers/**
+          filters:
+            - name: AuthFilter
+
+        - id: conversation-service
+          uri: http://conversation-service:8083
+          predicates:
+            - Path=/api/conversations/**
+          filters:
+            - name: AuthFilter
+
+        - id: conversation-ws
+          uri: ws://conversation-service:8083
+          predicates:
+            - Path=/ws/**
+
+        - id: chatbot-service
+          uri: http://chatbot-service:8084
+          predicates:
+            - Path=/api/chatbot/**
+          filters:
+            - name: AuthFilter
+
+        - id: ticket-service
+          uri: http://ticket-service:8085
+          predicates:
+            - Path=/api/tickets/**
+          filters:
+            - name: AuthFilter
+
+        - id: notification-service
+          uri: http://notification-service:8086
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - name: AuthFilter
+
+        - id: reporting-service
+          uri: http://reporting-service:8087
+          predicates:
+            - Path=/api/reports/**
+          filters:
+            - name: AuthFilter
+
+        - id: integration-service
+          uri: http://integration-service:8088
+          predicates:
+            - Path=/api/integrations/**
+          filters:
+            - name: AuthFilter
+
+        - id: integration-mock
+          uri: http://integration-service:8088
+          predicates:
+            - Path=/mock/**
+
+        - id: email-service
+          uri: http://email-service:8089
+          predicates:
+            - Path=/api/email/**
+          filters:
+            - name: AuthFilter
+        
+        - id: integration-outbound
+          uri: http://integration-service:8088
+          predicates:
+            - Path=/api/integrations/outbound
+          filters:
+            - name: AuthFilter
+        
+        - id: sms-service
+          uri: http://sms-service:8092
+          predicates:
+            - Path=/api/sms/**
+          filters:
+            - name: AuthFilter
+
+jwt:
+  secret: mySecretKey123456789012345678901234567890
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

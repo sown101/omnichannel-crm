@@ -1,0 +1,10 @@
+server:
+  port: 8090
+spring:
+  application:
+    name: facebook-connector
+
+facebook:
+  page:
+    access-token: EAARADbvGA5gBRLEKLRh99OQEoSwt8hKDbfHZBRaEUM6GZC3A2ANZCE201ZC2R2Ast5psvgE65Lw1OnfxYlOggy5ZAlpzbSFW7uXFWiiElAO78WEea4pQhdpswyK7nqrmTnLexIGbXMisLDVM9lsSwI8wWGlXNn848qfcCmCpv1tNKHjVozhZAMBd1hkoCCgPefA3QmxvwN
+  verify-token: my_verify_token_123

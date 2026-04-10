@@ -1,0 +1,274 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: crm-postgres
+    environment:
+      POSTGRES_DB: crm_db
+      POSTGRES_USER: crm_user
+      POSTGRES_PASSWORD: crm_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm_user -d crm_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: crm-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: crm-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: crm-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  redis:
+    image: redis:7-alpine
+    container_name: crm-redis
+    ports:
+      - "6379:6379"
+
+  auth-service:
+    build: ./auth-service
+    container_name: crm-auth
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - JWT_SECRET=mySecretKeyForCRMSystemThatIsLongEnough12345
+      - SERVER_PORT=8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  customer-service:
+    build: ./customer-service
+    container_name: crm-customer
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8082
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  conversation-service:
+    build: ./conversation-service
+    container_name: crm-conversation
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8083
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - CUSTOMER_SERVICE_URL=http://customer-service:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  chatbot-service:
+    build: ./chatbot-service
+    container_name: crm-chatbot
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8084
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ticket-service:
+    build: ./ticket-service
+    container_name: crm-ticket
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8085
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    container_name: crm-notification
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8086
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      # --- ĐỔI TỪ MAILHOG SANG GMAIL TẠI ĐÂY ---
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_PORT=587
+      - MAIL_USERNAME=son101205cs@gmail.com
+      - MAIL_PASSWORD=lrwkmktrrryzntsi
+      - MAIL_SMTP_AUTH=true
+      - MAIL_STARTTLS=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  reporting-service:
+    build: ./reporting-service
+    container_name: crm-reporting
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8087
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  integration-service:
+    build: ./integration-service
+    container_name: crm-integration
+    ports:
+      - "8088:8088"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8088
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - CONVERSATION_SERVICE_URL=http://conversation-service:8083
+      - CUSTOMER_SERVICE_URL=http://customer-service:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  email-service:
+    build: ./email-service
+    container_name: crm-email
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8089
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_PORT=587
+      - MAIL_USERNAME=son101205cs@gmail.com
+      - MAIL_PASSWORD=lrwkmktrrryzntsi
+      - MAIL_SMTP_AUTH=true
+      - MAIL_STARTTLS=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  facebook-connector:
+    build: ./facebook-connector
+    container_name: crm-facebook
+    ports:
+      - "8090:8090"
+    environment:
+      - SERVER_PORT=8090
+      - INTEGRATION_SERVICE_URL=http://integration-service:8088
+    depends_on:
+      - integration-service
+
+  zalo-connector:
+    build: ./zalo-connector
+    container_name: crm-zalo
+    ports:
+      - "8091:8091"
+    environment:
+      - SERVER_PORT=8091
+      - INTEGRATION_SERVICE_URL=http://integration-service:8088
+    depends_on:
+      - integration-service
+
+  sms-service:
+    build: ./sms-service
+    container_name: crm-sms
+    ports:
+      - "8092:8092"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/crm_db
+      - SPRING_DATASOURCE_USERNAME=crm_user
+      - SPRING_DATASOURCE_PASSWORD=crm_pass
+      - SERVER_PORT=8092
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: crm-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_PORT=8080
+      - AUTH_SERVICE_URL=http://auth-service:8081
+      - CUSTOMER_SERVICE_URL=http://customer-service:8082
+      - CONVERSATION_SERVICE_URL=http://conversation-service:8083
+      - CHATBOT_SERVICE_URL=http://chatbot-service:8084
+      - TICKET_SERVICE_URL=http://ticket-service:8085
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8086
+      - REPORTING_SERVICE_URL=http://reporting-service:8087
+      - INTEGRATION_SERVICE_URL=http://integration-service:8088
+      - JWT_SECRET=mySecretKeyForCRMSystemThatIsLongEnough12345
+    depends_on:
+      - auth-service
+      - customer-service
+      - conversation-service
+
+  frontend:
+    build: ./frontend/admin-portal
+    container_name: crm-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  postgres_data:

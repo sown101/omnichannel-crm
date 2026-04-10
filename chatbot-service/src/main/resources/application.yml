@@ -1,0 +1,39 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/crm_db}
+    username: ${SPRING_DATASOURCE_USERNAME:crm_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:crm_pass}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: chatbot_schema
+    show-sql: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: chatbot-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+
+# Đoạn mã mới được thêm vào từ đây
+gemini:
+  api:
+    key: AIzaSyDcBcj9ah5zjHqBTMpfN3hBnzZhTRgObY8
+    url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+    enabled: true
+  system-prompt: |
+    Bạn là trợ lý chăm sóc khách hàng chuyên nghiệp của công ty.
+    Hãy trả lời lịch sự, ngắn gọn bằng tiếng Việt.
+    Nếu không biết câu trả lời, hãy nói "Tôi sẽ chuyển bạn đến nhân viên hỗ trợ".
+    Không được bịa thông tin về sản phẩm/giá cả cụ thể.
