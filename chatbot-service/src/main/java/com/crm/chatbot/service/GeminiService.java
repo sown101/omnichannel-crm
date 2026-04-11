@@ -26,14 +26,12 @@ public class GeminiService {
 
     public String ask(String userMessage, List<Map<String, String>> history) {
         if (!enabled || apiKey == null || apiKey.isBlank()) {
-            return null; // Gemini chưa được cấu hình
+            return null;
         }
 
         try {
-            // Build conversation history cho Gemini
             List<Map<String, Object>> contents = new ArrayList<>();
 
-            // System prompt
             contents.add(Map.of(
                 "role", "user",
                 "parts", List.of(Map.of("text", systemPrompt))
@@ -43,7 +41,6 @@ public class GeminiService {
                 "parts", List.of(Map.of("text", "Tôi hiểu. Tôi sẽ hỗ trợ khách hàng chuyên nghiệp."))
             ));
 
-            // Lịch sử hội thoại (tối đa 10 tin gần nhất)
             int start = Math.max(0, history.size() - 10);
             for (int i = start; i < history.size(); i++) {
                 Map<String, String> h = history.get(i);
@@ -54,7 +51,6 @@ public class GeminiService {
                 ));
             }
 
-            // Câu hỏi hiện tại
             contents.add(Map.of(
                 "role", "user",
                 "parts", List.of(Map.of("text", userMessage))

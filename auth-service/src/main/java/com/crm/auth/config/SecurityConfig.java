@@ -23,10 +23,8 @@ public class SecurityConfig {
             .cors(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Public: chỉ login và validate
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/validate").permitAll()
-                // Còn lại phải có header X-User-Role (được inject bởi gateway)
                 .anyRequest().authenticated()
             )
             .addFilterBefore(new InternalAuthFilter(), UsernamePasswordAuthenticationFilter.class);

@@ -16,7 +16,6 @@ public class InternalAuthFilter extends GenericFilter {
         String role   = request.getHeader("X-User-Role");
         String userId = request.getHeader("X-User-Id");
 
-        // Nếu có header từ gateway → đã được xác thực
         if (role != null && userId != null) {
             var auth = new UsernamePasswordAuthenticationToken(
                 userId, null,

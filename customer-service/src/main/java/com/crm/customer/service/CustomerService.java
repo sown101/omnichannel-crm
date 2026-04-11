@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.Optional; // Quan trọng nhất để hết lỗi Optional
+import java.util.Optional; 
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +30,6 @@ public class CustomerService {
 
     @Transactional
     public CustomerDto.CustomerResponse createCustomer(CustomerDto.CreateCustomerRequest req) {
-        // Check if customer exists by channel
         if (req.getChannelType() != null && req.getExternalUserId() != null) {
             var existingChannel = channelRepository.findByChannelTypeAndExternalUserId(
                 req.getChannelType(), req.getExternalUserId());
@@ -106,7 +105,7 @@ public class CustomerService {
 
                     return createCustomer(CustomerDto.CreateCustomerRequest.builder()
                             .fullName(name != null ? name : "Guest " + externalUserId.substring(0, Math.min(8, externalUserId.length())))
-                            .email(email)  // ← thêm dòng này
+                            .email(email)  
                             .channelType(channelType)
                             .externalUserId(externalUserId)
                             .externalUsername(name)
@@ -141,16 +140,12 @@ public class CustomerService {
                 .build();
     }
 
-        /**
-     * Link một channel mới vào customer đã tồn tại (merge by email)
-     */
     @Transactional
     public void linkChannelToCustomer(UUID customerId, String channelType, String externalUserId, String externalUsername) {
         Optional<CustomerChannel> existing = customerChannelRepository
                 .findByChannelTypeAndExternalUserId(channelType, externalUserId);
 
         if (existing.isPresent()) {
-            // ← SỬA: nếu đang thuộc customer khác thì reassign, không bỏ qua
             if (!existing.get().getCustomerId().equals(customerId)) {
                 existing.get().setCustomerId(customerId);
                 customerChannelRepository.save(existing.get());
@@ -170,24 +165,16 @@ public class CustomerService {
         log.info("Linked channel {} ({}) to customer {}", channelType, externalUserId, customerId);
     }
 
-    /**
-     * Tìm customer theo email
-     */
     public Optional<Customer> findByEmail(String email) {
         return customerRepository.findByEmail(email);
     }
 
-    /**
-     * Merge 2 customer thành 1 (gộp tất cả channel vào customer chính)
-     */
     @Transactional
     public void mergeCustomers(UUID primaryId, UUID secondaryId) {
         if (primaryId.equals(secondaryId)) return;
 
-        // 1. Chuyển channels
         customerChannelRepository.findByCustomerId(secondaryId)
                 .forEach(ch -> {
-                    // Chỉ chuyển nếu primary chưa có channel đó
                     boolean exists = customerChannelRepository
                             .findByChannelTypeAndExternalUserId(ch.getChannelType(), ch.getExternalUserId())
                             .isPresent();
@@ -199,7 +186,6 @@ public class CustomerService {
                     }
                 });
 
-        // 2. Soft delete secondary
         customerRepository.findById(secondaryId).ifPresent(c -> {
             c.setStatus("MERGED");
             customerRepository.save(c);
@@ -211,17 +197,11 @@ public class CustomerService {
 
     @Transactional
     public void deleteCustomer(UUID id) {
-        // Kiểm tra qua conversation-service và ticket-service
-        // Đơn giản: chỉ cho xóa nếu customer không có conversation/ticket active
-        // (Gọi API check hoặc soft-delete)
-
-        // Soft delete thay vì hard delete
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
-        customer.setStatus("DELETED");  // thêm field status vào entity
+        customer.setStatus("DELETED");  
         customerRepository.save(customer);
 
-        // Ẩn channels
         List<CustomerChannel> channels = customerChannelRepository.findByCustomerId(id);
         customerChannelRepository.deleteAll(channels);
 

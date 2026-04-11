@@ -299,17 +299,8 @@ export default function ReportsPage() {
           <div className="hero-grid">
             <div>
               <span className="hero-kicker">Insight & performance</span>
-              <h2 className="hero-title">Báo cáo vẫn đẹp, nhưng quan trọng hơn là phải đọc và hành động nhanh.</h2>
-              <p className="hero-description">
-                Màn báo cáo này giữ trọng tâm vào những con số đội vận hành thực sự cần: tăng trưởng luồng hội thoại,
-                tải theo kênh, tình hình ticket và mức độ phân bổ bot/agent. Không cố nhồi quá nhiều biểu đồ khó dùng.
-              </p>
-
-              <div className="hero-actions">
-                <span className="badge badge-open">{niceNumber(heroStats.totalConversations)} hội thoại</span>
-                <span className="badge badge-open-ticket">{niceNumber(heroStats.totalTickets)} ticket</span>
-                <span className="badge badge-resolved">{heroStats.resolutionRate}% giải quyết</span>
-              </div>
+              <h2 className="hero-title">Báo cáo vận hành</h2>
+              <p className="hero-description">Theo dõi tăng trưởng, phân bổ kênh và hiệu quả xử lý.</p>
             </div>
 
             <div className="mini-stat-grid">

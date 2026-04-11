@@ -25,7 +25,6 @@ public class EmailController {
     @Value("${spring.mail.username}")
     private String fromEmail;
 
-    // ── Gửi email cho khách hàng ──────────────────────────
     @PostMapping("/send")
     public ResponseEntity<?> sendEmail(@RequestBody Map<String, String> req) {
         String to      = req.get("to");
@@ -44,7 +43,6 @@ public class EmailController {
             msg.setText(body != null ? body : "");
             mailSender.send(msg);
 
-            // Lưu log
             EmailLog log2 = EmailLog.builder()
                     .fromEmail(fromEmail)
                     .toEmail(to)
@@ -76,7 +74,6 @@ public class EmailController {
         }
     }
 
-    // ── Khách hàng gửi email vào (simulate inbound) ───────
     @PostMapping("/receive")
     public ResponseEntity<?> receiveEmail(@RequestBody Map<String, String> req) {
         String from    = req.get("from");
@@ -95,7 +92,6 @@ public class EmailController {
                 .build();
         emailLogRepo.save(log2);
 
-        // Forward sang Integration Service để tạo hội thoại
         try {
             org.springframework.web.reactive.function.client.WebClient
                 .builder().build()
@@ -121,7 +117,6 @@ public class EmailController {
         return ResponseEntity.ok(Map.of("status", "RECEIVED"));
     }
 
-    // ── Xem lịch sử email ─────────────────────────────────
     @GetMapping("/logs")
     public ResponseEntity<List<EmailLog>> getLogs() {
         return ResponseEntity.ok(emailLogRepo.findAll());

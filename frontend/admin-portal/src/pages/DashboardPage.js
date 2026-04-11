@@ -113,33 +113,6 @@ export default function DashboardPage() {
       </div>
 
       <div className="page-content">
-        <section className="hero-panel">
-          <div className="hero-grid">
-            <div>
-              <span className="hero-kicker">Omnichannel performance</span>
-              <h2 className="hero-title">Một dashboard thiên về vận hành hơn là chỉ “quản trị”.</h2>
-              <p className="hero-description">
-                Toàn bộ cách trình bày được làm lại theo hướng dễ đọc nhanh cho nhân viên tư vấn, supervisor và admin:
-                bớt nặng bảng biểu khô, tăng visual hierarchy và giữ trọng tâm vào queue, trạng thái xử lý và tốc độ phản hồi.
-              </p>
-
-              <div className="hero-actions">
-                <Link to="/conversations" className="btn btn-primary">Mở inbox hội thoại</Link>
-                <Link to="/tickets" className="btn btn-secondary">Đi tới ticket</Link>
-              </div>
-            </div>
-
-            <div className="mini-stat-grid">
-              {dashboardHighlights.map((item) => (
-                <div key={item.label} className="mini-stat-card">
-                  <strong>{item.value}</strong>
-                  <span>{item.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {loading ? (
           <div className="spinner" />
         ) : (

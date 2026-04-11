@@ -25,7 +25,6 @@ public class IntegrationController {
     @org.springframework.beans.factory.annotation.Value("${services.facebook-connector-url:http://facebook-connector:8090}")
     private String fbConnectorUrl;
 
-    // Real integration endpoint
     @PostMapping("/api/integrations/route")
     public ResponseEntity<Map<String, Object>> routeMessage(@RequestBody RouteRequest req) {
         return ResponseEntity.ok(integrationService.routeIncomingMessage(
@@ -38,8 +37,6 @@ public class IntegrationController {
     public ResponseEntity<List<IntegrationLog>> getLogs() {
         return ResponseEntity.ok(integrationService.getRecentLogs());
     }
-
-    // === MOCK ENDPOINTS ===
 
     @PostMapping("/mock/facebook/webhook")
     public ResponseEntity<Map<String, Object>> facebookWebhook(@RequestBody Map<String, Object> payload) {
@@ -88,7 +85,6 @@ public class IntegrationController {
         String externalUserId = (String) req.get("externalUserId");
         String content        = (String) req.get("content");
 
-        // Ghi log outbound
         IntegrationLog log2 = IntegrationLog.builder()
                 .traceId(UUID.randomUUID().toString())
                 .channelType(channelType)
@@ -98,7 +94,6 @@ public class IntegrationController {
                 .build();
         logRepo.save(log2);
 
-        // Gửi trực tiếp về kênh — KHÔNG tạo conversation mới
         try {
             switch (channelType) {
                 case "FACEBOOK" -> webClientBuilder.build().post()

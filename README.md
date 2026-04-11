@@ -20,7 +20,7 @@ API Gateway (:8080)  ←── JWT Auth Filter
     └── Integration/ESB    (:8088)  ← Mock connectors
             │
             ├── Email Service      (:8089)
-            ├── Facebook Connector (:8090) [MOCK]
+            ├── Facebook Connector (:8090) 
             ├── Zalo Connector     (:8091) [MOCK]
             └── SMS Service        (:8092) [MOCK]
 
@@ -172,7 +172,7 @@ omnichannel-crm/
 ├── reporting-service/
 ├── integration-service/     ← ESB/Integration Layer
 ├── email-service/
-├── facebook-connector/      ← Mock
+├── facebook-connector/     
 ├── zalo-connector/          ← Mock
 ├── sms-service/             ← Mock
 └── frontend/

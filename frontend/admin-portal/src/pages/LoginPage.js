@@ -4,20 +4,20 @@ import { useAuth } from '../context/AuthContext';
 
 const FEATURES = [
   {
-    title: 'Conversation-first workspace',
-    text: 'Đặt inbox, handoff và phản hồi của tư vấn viên làm trọng tâm thay vì cảm giác portal quản trị khô cứng.',
+    title: 'Hội thoại tập trung',
+    text: 'Theo dõi inbox từ nhiều kênh trong cùng một luồng xử lý.',
   },
   {
-    title: 'Omnichannel inbox',
-    text: 'Gom Webchat, Facebook, Zalo, Email và SMS vào cùng một luồng xử lý để giảm context switch.',
+    title: 'Làm việc đa kênh',
+    text: 'Hỗ trợ Webchat, Facebook, Zalo, Email và SMS trên cùng workspace.',
   },
   {
-    title: 'Thiết kế sáng, hiện đại',
-    text: 'Typography rõ hơn, spacing tốt hơn, bảng màu dễ dùng lâu cho đội ngũ trực vận hành cả ngày.',
+    title: 'Xử lý nhanh hơn',
+    text: 'Giảm thao tác chuyển màn hình khi làm việc với khách hàng và ticket.',
   },
   {
-    title: 'Tăng tốc thao tác',
-    text: 'Thông tin được sắp đúng hierarchy để đọc nhanh hơn, phản hồi nhanh hơn và bớt mỏi mắt hơn.',
+    title: 'Theo dõi vận hành',
+    text: 'Kiểm soát chatbot, báo cáo và trạng thái xử lý ngay trên hệ thống.',
   },
 ];
 
@@ -39,13 +39,12 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-shell">
         <section className="login-showcase">
-          <span className="login-badge">✨ Agent workspace refresh</span>
+          <span className="login-badge">✨ Omnichannel workspace</span>
           <h1>
-            Một <span>omnichannel workspace</span> đẹp hơn cho cả tư vấn viên lẫn quản trị.
+            Một <span>omnichannel workspace</span> - không gian làm việc đa kênh tập trung cho chăm sóc khách hàng.
           </h1>
           <p>
-            Giao diện này được làm theo hướng conversation-first: rõ hierarchy, dễ scan, ít nặng mắt và ưu tiên
-            những gì đội CSKH thực sự dùng mỗi ngày.
+            Tập trung hội thoại, khách hàng, ticket và chatbot trong cùng một nơi để theo dõi và xử lý nhanh hơn.
           </p>
 
           <div className="login-features">
@@ -63,7 +62,7 @@ export default function LoginPage() {
             <h2>
               <span>Omni</span>CRM
             </h2>
-            <p>Đăng nhập vào không gian làm việc đa kênh cho đội tư vấn và vận hành.</p>
+            <p>Đăng nhập vào không gian làm việc đa kênh</p>
           </div>
 
           {error && <div className="error-msg">{error}</div>}

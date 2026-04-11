@@ -145,11 +145,8 @@ export default function ConversationsPage() {
           <div className="hero-grid">
             <div>
               <span className="hero-kicker">Conversation-first workspace</span>
-              <h2 className="hero-title">Thiết kế inbox theo hướng tư vấn viên dùng thật mỗi ngày.</h2>
-              <p className="hero-description">
-                Thay vì cảm giác một bảng admin nặng nề, màn này được tổ chức như một queue làm việc:
-                lọc nhanh, nhìn nhanh, biết ai đang xử lý, bot đang giữ bao nhiêu luồng và chỗ nào cần nhận ngay.
-              </p>
+              <h2 className="hero-title">Queue hội thoại</h2>
+              <p className="hero-description">Theo dõi hội thoại mới, bot xử lý và phân công cho agent.</p>
 
               <div className="hero-actions">
                 <div className="search-bar queue-search" style={{ marginBottom: 0, minWidth: 320 }}>
@@ -272,31 +269,6 @@ export default function ConversationsPage() {
               </div>
             </div>
           </div>
-
-          <aside className="workspace-sidebar">
-            <div className="panel-card">
-              <div className="panel-title">Tư duy màn hình này</div>
-              <ul className="panel-list">
-                <li>Ưu tiên tốc độ scan queue cho tư vấn viên thay vì bảng admin truyền thống.</li>
-                <li>Mỗi card giữ đủ meta để quyết định nhanh: kênh, trạng thái, agent, thời điểm cập nhật.</li>
-                <li>Filter và search nằm ngay đầu flow để thao tác ít hơn.</li>
-              </ul>
-            </div>
-
-            <div className="panel-card">
-              <div className="panel-title">Gợi ý xử lý nhanh</div>
-              <div className="panel-stack">
-                <div className="summary-pill">
-                  <strong>{summary.unassigned}</strong>
-                  <span>luồng chưa có người nhận</span>
-                </div>
-                <div className="summary-pill">
-                  <strong>{summary.bot}</strong>
-                  <span>luồng đang nằm ở bot</span>
-                </div>
-              </div>
-            </div>
-          </aside>
         </div>
       </div>
 

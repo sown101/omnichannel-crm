@@ -87,7 +87,7 @@ export default function Layout() {
         }
 
         client.subscribe('/topic/conversations', () => {
-          // giữ chỗ cho realtime sau này
+          // realtime
         });
       },
       onStompError: () => {},

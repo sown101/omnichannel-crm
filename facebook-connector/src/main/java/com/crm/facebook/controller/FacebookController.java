@@ -23,7 +23,7 @@ public class FacebookController {
     private static final String FB_API_URL = 
         "https://graph.facebook.com/v18.0/me/messages";
 
-    // Facebook gọi vào đây để xác minh webhook
+
     @GetMapping("/mock/facebook/webhook")
     public ResponseEntity<String> verifyWebhook(
             @RequestParam("hub.mode") String mode,
@@ -37,7 +37,7 @@ public class FacebookController {
         return ResponseEntity.status(403).body("Forbidden");
     }
 
-    // Facebook gửi tin nhắn vào đây (real webhook)
+
     @PostMapping("/mock/facebook/webhook")
     public ResponseEntity<String> receiveMessage(@RequestBody Map<String, Object> body) {
         log.info("Facebook webhook received: {}", body);
@@ -60,7 +60,6 @@ public class FacebookController {
 
                     if (sender == null || messageObj == null) continue;
 
-                    // Bỏ qua echo message
                     if (Boolean.TRUE.equals(messageObj.get("is_echo"))) continue;
 
                     String senderId = (String) sender.get("id");
@@ -69,16 +68,14 @@ public class FacebookController {
 
                     log.info("FB message from {}: {}", senderId, text);
 
-                    // Lấy tên người dùng từ Facebook
                     String senderName = getFacebookUserName(senderId);
 
-                    // Chuyển sang Integration Service
                     Map<String, Object> payload = new HashMap<>();
                     payload.put("channelType", "FACEBOOK");
-                    payload.put("externalUserId", senderId); // Đổi từ senderId thành externalUserId
+                    payload.put("externalUserId", senderId); 
                     payload.put("senderName", senderName);
-                    payload.put("content", text);           // Đổi từ message thành content
-                    payload.put("messageType", "TEXT");      // Thêm trường này để đủ bộ tham số
+                    payload.put("content", text);          
+                    payload.put("messageType", "TEXT");    
 
                     HttpHeaders headers = new HttpHeaders();
                     headers.setContentType(MediaType.APPLICATION_JSON);
@@ -96,7 +93,6 @@ public class FacebookController {
         return ResponseEntity.ok("EVENT_RECEIVED");
     }
 
-    // Gửi tin nhắn ngược lại về Facebook
     @PostMapping("/mock/facebook/send")
     public ResponseEntity<String> sendMessage(@RequestBody Map<String, Object> body) {
         String recipientId = (String) body.get("recipientId");
@@ -123,7 +119,6 @@ public class FacebookController {
         }
     }
 
-    // Lấy tên user Facebook
     private String getFacebookUserName(String userId) {
         try {
             String url = "https://graph.facebook.com/" + userId 

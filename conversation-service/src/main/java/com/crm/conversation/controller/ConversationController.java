@@ -28,7 +28,7 @@ public class ConversationController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) UUID customerId) {    // ← THÊM
+            @RequestParam(required = false) UUID customerId) {  
         return ResponseEntity.ok(conversationService.getAllConversations(page, size, status, customerId));
     }
 

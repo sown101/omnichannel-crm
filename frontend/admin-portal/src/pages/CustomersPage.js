@@ -168,20 +168,17 @@ function SendMessageModal({ open, customer, onClose, onSent }) {
 
     setSending(true);
     try {
-      await fetch('/api/integrations/route', {
+      await fetch('/api/integrations/outbound', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
-          channelType: selectedChannel.channelType,
-          externalUserId: selectedChannel.externalUserId,
-          senderName: 'OmniCRM',
-          content: message.trim(),
-          messageType: 'TEXT',
-          direction: 'OUTBOUND',
-        }),
+          channelType:    ch.channelType,
+          externalUserId: ch.externalUserId,
+          content:        content,
+        })
       });
 
       onSent?.();
@@ -763,11 +760,8 @@ export default function CustomersPage() {
           <div className="hero-grid">
             <div>
               <span className="hero-kicker">Customer workspace</span>
-              <h2 className="hero-title">Hồ sơ khách hàng gọn, rõ, thiên về hành động.</h2>
-              <p className="hero-description">
-                Màn này không đi theo kiểu CRM cũ với quá nhiều cột khó nhìn. Trọng tâm là đọc nhanh hồ sơ,
-                xem kênh liên kết, biết mức độ hoạt động và thao tác ngay khi cần chăm sóc lại.
-              </p>
+              <h2 className="hero-title">Danh sách khách hàng</h2>
+<p className="hero-description">Quản lý hồ sơ, kênh liên kết và lịch sử tương tác.</p>
 
               <div className="hero-actions">
                 <div className="search-bar" style={{ minWidth: 320 }}>
@@ -914,15 +908,6 @@ export default function CustomersPage() {
           </div>
 
           <aside className="workspace-sidebar">
-            <div className="panel-card">
-              <div className="panel-title">Điểm nhấn UX</div>
-              <ul className="panel-list">
-                <li>Ưu tiên đọc nhanh hồ sơ, kênh liên kết và trạng thái hoạt động thay vì bảng quá nhiều cột.</li>
-                <li>Các thao tác quan trọng như sửa, nhắn tin, xem chi tiết đều ở đúng vị trí gần ngữ cảnh.</li>
-                <li>Phù hợp cho cả agent chăm sóc lẫn supervisor cần rà soát nhanh tệp khách hàng.</li>
-              </ul>
-            </div>
-
             <div className="panel-card">
               <div className="panel-title">Kênh đang hỗ trợ</div>
               <div className="channel-chip-list">

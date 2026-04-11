@@ -25,12 +25,12 @@ public class EmailLog {
 
     private String subject;
 
-    @Column(name = "content", columnDefinition = "TEXT")  // ← đổi từ body → content
-    private String body;  // giữ tên field Java, chỉ đổi column name
+    @Column(name = "content", columnDefinition = "TEXT")
+    private String body; 
 
-    private String direction;   // INBOUND / OUTBOUND
+    private String direction;  
 
-    private String status;      // SENT / FAILED / RECEIVED
+    private String status;     
 
     @Column(name = "sent_at")
     private LocalDateTime sentAt;

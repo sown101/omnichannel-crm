@@ -48,8 +48,6 @@ public class ChatbotService {
 
         ChatbotResponse response = null;
 
-        // Bước 1: Thử FAQ trước (nhanh, không tốn API call)
-        // Điều chỉnh lại logic lấy match >= 0.6 theo hướng dẫn của bạn
         if (bestMatch != null && bestScore >= 0.6) {
             response = new ChatbotResponse(
                 bestMatch.getAnswerTemplate(),
@@ -60,7 +58,6 @@ public class ChatbotService {
             log.info("FAQ matched for: {}", question);
         }
 
-        // Bước 2: Gọi Gemini nếu FAQ không khớp (response vẫn null)
         if (response == null) {
             try {
                 // Lấy lịch sử hội thoại để làm context
@@ -81,7 +78,6 @@ public class ChatbotService {
             }
         }
 
-        // Bước 3: Không ai trả lời được → chuyển cho agent con người
         if (response == null) {
             response = new ChatbotResponse(
                 "Xin lỗi, tôi chưa hiểu yêu cầu của bạn. Để được hỗ trợ tốt hơn, tôi sẽ chuyển bạn đến nhân viên tư vấn ngay.",
@@ -91,7 +87,6 @@ public class ChatbotService {
             );
         }
 
-        // Lưu Log vào DB
         ChatbotLog dbLog = ChatbotLog.builder()
                 .conversationId(conversationId)
                 .intent(response.intent())
@@ -105,7 +100,6 @@ public class ChatbotService {
         return response;
     }
 
-    // Thêm hàm lấy lịch sử hội thoại theo UUID
     @Value("${services.conversation-url:http://conversation-service:8083}")
     private String conversationUrl;
 
@@ -161,19 +155,15 @@ public class ChatbotService {
     @KafkaListener(topics = "message.incoming", groupId = "chatbot-service")
     public void onIncomingMessage(Map<String, Object> event) {
         try {
-            // 1. Trích xuất đầy đủ thông tin từ bản tin đến
             String content = (String) event.get("content");
             String conversationIdStr = event.get("conversationId").toString();
             UUID conversationId = UUID.fromString(conversationIdStr);
-            
-            // Lấy thêm metadata để trả lại cho Integration Service
+
             String channelType = (String) event.get("channelType");
             String externalUserId = (String) event.get("externalUserId");
 
-            // 2. Xử lý logic tìm câu trả lời
             ChatbotResponse botResponse = processMessage(content, conversationId);
 
-            // 3. Đóng gói đầy đủ thông tin vào bản tin gửi đi
             if (botResponse.handled()) {
                 Map<String, Object> responsePayload = new HashMap<>();
                 responsePayload.put("conversationId", conversationId);
@@ -181,7 +171,6 @@ public class ChatbotService {
                 responsePayload.put("intent", botResponse.intent());
                 responsePayload.put("confidence", botResponse.confidence());
                 
-                // QUAN TRỌNG: Gửi kèm Metadata để Integration Service biết đường gửi về Facebook
                 responsePayload.put("channelType", channelType);
                 responsePayload.put("externalUserId", externalUserId);
 

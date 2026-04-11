@@ -21,16 +21,15 @@ public class IntegrationService {
     private final WebClient.Builder webClientBuilder;
     private final ObjectMapper objectMapper;
 
-    @Value("${services.conversation-url:http://conversation-service:8083}")  // ← sửa
+    @Value("${services.conversation-url:http://conversation-service:8083}") 
     private String conversationUrl;
 
-    @Value("${services.customer-url:http://customer-service:8082}")           // ← sửa
+    @Value("${services.customer-url:http://customer-service:8082}")           
     private String customerUrl;
 
     @Value("${services.facebook-connector-url:http://facebook-connector:8090}")
     private String fbConnectorUrl;
 
-    // Thêm ngay dưới các @Value fields
     private static final java.util.regex.Pattern EMAIL_PATTERN =
         java.util.regex.Pattern.compile("[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}");
 
@@ -40,9 +39,6 @@ public class IntegrationService {
         return matcher.find() ? matcher.group() : null;
     }
 
-    /**
-     * Route incoming message from any channel to conversation service
-     */
     public Map<String, Object> routeIncomingMessage(String channelType, String externalUserId,
                                                      String senderName, String content, String messageType) {
         String traceId = UUID.randomUUID().toString();
@@ -75,15 +71,10 @@ public class IntegrationService {
         integLog.setStatus("SUCCESS");
         logRepo.save(integLog);
 
-        // ── FIX 2: Auto-merge nếu content chứa email ──────────────────
-        // Chỉ áp dụng cho các channel KHÔNG phải EMAIL
-        // (EMAIL channel đã có externalUserId là email rồi)
         if (!"EMAIL".equals(channelType) && result != null) {
             String foundEmail = extractEmail(content);
             if (foundEmail != null) {
-                // Lấy customerId vừa được tạo/tìm từ response của conversation-service
-                Object convObj = result.get("customerId");   // hoặc lấy từ conversation.customerId
-                // Thực tế result trả về conversation object, cần lấy customerId từ đó
+                Object convObj = result.get("customerId");  
                 String customerId = null;
                 if (result.get("customerId") != null) {
                     customerId = result.get("customerId").toString();
@@ -96,7 +87,6 @@ public class IntegrationService {
                     final String finalExternalUserId = externalUserId;
                     final String finalSenderName = senderName;
 
-                    // Tìm customer theo email
                     webClientBuilder.build()
                         .get()
                         .uri(customerUrl + "/api/customers/by-email?email=" + finalEmail)
@@ -106,7 +96,6 @@ public class IntegrationService {
                             if (emailCustomer != null && emailCustomer.get("id") != null) {
                                 String emailCustomerId = emailCustomer.get("id").toString();
                                 if (!emailCustomerId.equals(finalCustomerId)) {
-                                    // Link channel hiện tại vào customer email
                                     webClientBuilder.build()
                                         .post()
                                         .uri(customerUrl + "/api/customers/" + emailCustomerId + "/link-channel")
@@ -128,7 +117,6 @@ public class IntegrationService {
                 }
             }
         }
-        // ── END FIX 2 ─────────────────────────────────────────────────
 
         return Map.of("traceId", traceId, "status", "SUCCESS", "conversation", result != null ? result : Map.of());
         } catch (Exception e) {
@@ -140,9 +128,6 @@ public class IntegrationService {
         }
     }
 
-    /**
-     * Listen to chatbot.response and auto-send reply
-     */
     @KafkaListener(topics = "chatbot.response", groupId = "integration-service")
     public void onChatbotResponse(Map<String, Object> event) {
         try {
@@ -155,8 +140,6 @@ public class IntegrationService {
                 "messageType","TEXT"
             );
 
-            // Chỉ lưu vào conversation — ConversationService.sendMessage
-            // sẽ tự forward về kênh gốc (Facebook/Zalo/Email)
             webClientBuilder.build()
                     .post()
                     .uri(conversationUrl + "/api/conversations/" + conversationId + "/messages")
@@ -167,8 +150,6 @@ public class IntegrationService {
                         r -> log.info("Bot reply saved for conv {}", conversationId),
                         err -> log.error("Failed to save bot reply: {}", err.getMessage())
                     );
-
-            // ← XÓA phần gọi fbConnectorUrl trực tiếp ở đây
 
         } catch (Exception e) {
             log.error("Error processing chatbot response: {}", e.getMessage());

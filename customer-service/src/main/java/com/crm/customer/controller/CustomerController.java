@@ -9,8 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 import com.crm.customer.repository.CustomerChannelRepository;
-import java.util.Map;      // Để hết lỗi Map
-import java.util.Optional; // Dự phòng cho các hàm dùng Optional
+import java.util.Map;     
+import java.util.Optional; 
 
 @RestController
 @RequestMapping("/api/customers")
@@ -69,7 +69,7 @@ public class CustomerController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-        // Link channel vào customer đã có
+       
     @PostMapping("/{id}/link-channel")
     public ResponseEntity<?> linkChannel(
             @PathVariable UUID id,
@@ -83,7 +83,7 @@ public class CustomerController {
         return ResponseEntity.ok(Map.of("status", "linked"));
     }
 
-    // Tìm customer theo email
+    
     @GetMapping("/by-email")
     public ResponseEntity<?> findByEmail(@RequestParam String email) {
         return customerService.findByEmail(email)
@@ -91,7 +91,7 @@ public class CustomerController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Merge 2 customer
+   
     @PostMapping("/{id}/merge/{otherId}")
     public ResponseEntity<?> mergeCustomers(
             @PathVariable UUID id,

@@ -25,7 +25,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepo;
     private final JavaMailSender mailSender;
 
-    @Value("${spring.mail.username}")   // Lấy từ application.yml
+    @Value("${spring.mail.username}") 
     private String fromEmail;
 
     public Notification sendNotification(SendNotificationRequest req) {
@@ -55,7 +55,7 @@ public class NotificationService {
 
     private void sendEmail(String to, String subject, String content) {
         SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setFrom(fromEmail);          // ← Dùng Gmail thật thay vì "noreply@crm.com"
+        msg.setFrom(fromEmail);         
         msg.setTo(to);
         msg.setSubject(subject != null ? subject : "CRM Notification");
         msg.setText(content);
@@ -80,8 +80,6 @@ public class NotificationService {
                 "Vui lòng đăng nhập tại http://localhost:3000/tickets để xử lý.";
 
             if (assignedId != null) {
-                // Có agent được assign → gửi email cho agent đó
-                // Gọi auth-service để lấy email của agent
                 try {
                     org.springframework.web.reactive.function.client.WebClient
                         .builder().build()
@@ -106,7 +104,6 @@ public class NotificationService {
                 }
             }
 
-            // Luôn gửi về admin (fromEmail) để biết có ticket mới
             sendNotification(new SendNotificationRequest(
                 "EMAIL", fromEmail,
                 "[OmniCRM] Ticket mới: " + title,

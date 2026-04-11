@@ -28,7 +28,6 @@ public class AuthFilter extends AbstractGatewayFilterFactory<AuthFilter.Config> 
         return (exchange, chain) -> {
             String path = exchange.getRequest().getPath().toString();
 
-            // Bỏ qua auth cho các public endpoints
             if (path.startsWith("/api/auth/login") ||
                 path.startsWith("/api/auth/validate") ||
                 path.startsWith("/mock/") ||
@@ -51,7 +50,6 @@ public class AuthFilter extends AbstractGatewayFilterFactory<AuthFilter.Config> 
                         .parseClaimsJws(token)
                         .getBody();
 
-                // Inject user info vào header để các service downstream dùng
                 ServerWebExchange mutatedExchange = exchange.mutate()
                         .request(r -> r
                             .header("X-User-Id",   claims.getSubject())

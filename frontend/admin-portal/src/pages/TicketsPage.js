@@ -529,11 +529,8 @@ export default function TicketsPage() {
           <div className="hero-grid">
             <div>
               <span className="hero-kicker">Support workflow</span>
-              <h2 className="hero-title">Một workspace ticket rõ luồng và dễ theo dõi tiến độ.</h2>
-              <p className="hero-description">
-                Màn này ưu tiên giúp agent và supervisor nhìn nhanh mức độ khẩn cấp, trạng thái xử lý,
-                người phụ trách và bước tiếp theo của từng ticket thay vì chỉ là một danh sách khô.
-              </p>
+              <h2 className="hero-title">Queue ticket</h2>
+              <p className="hero-description">Theo dõi trạng thái, mức ưu tiên và người phụ trách.</p>
 
               <div className="hero-actions">
                 <div className="search-bar" style={{ minWidth: 320 }}>
@@ -689,16 +686,6 @@ export default function TicketsPage() {
           </div>
 
           <aside className="workspace-sidebar">
-            <div className="panel-card">
-              <div className="panel-title">Luồng chuẩn</div>
-              <ul className="panel-list">
-                <li><strong>Mở</strong> → tiếp nhận yêu cầu ban đầu.</li>
-                <li><strong>Đang xử lý</strong> → agent đang thao tác hoặc phối hợp nội bộ.</li>
-                <li><strong>Đã giải quyết</strong> → vấn đề đã được xử lý xong.</li>
-                <li><strong>Đóng</strong> → hoàn tất vòng đời ticket.</li>
-              </ul>
-            </div>
-
             <div className="panel-card">
               <div className="panel-title">Ưu tiên</div>
               <div className="panel-stack">

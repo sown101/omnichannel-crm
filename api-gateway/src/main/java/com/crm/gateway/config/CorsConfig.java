@@ -23,20 +23,17 @@ public class CorsConfig {
             ServerHttpResponse response = exchange.getResponse();
             HttpHeaders headers = response.getHeaders();
 
-            // Xóa header cũ nếu có để tránh duplicate
             headers.remove(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN);
             headers.remove(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS);
             headers.remove(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS);
             headers.remove(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS);
 
-            // Set CORS headers mới
             headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000");
             headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, "GET, POST, PUT, DELETE, PATCH, OPTIONS");
             headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, "*");
             headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
             headers.set(HttpHeaders.ACCESS_CONTROL_MAX_AGE, "3600");
 
-            // Preflight request → trả về 200 ngay
             if (request.getMethod() == HttpMethod.OPTIONS) {
                 response.setStatusCode(HttpStatus.OK);
                 return Mono.empty();

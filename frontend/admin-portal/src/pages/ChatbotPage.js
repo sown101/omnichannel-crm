@@ -313,12 +313,8 @@ export default function ChatbotPage() {
           <div className="hero-grid">
             <div>
               <span className="hero-kicker">Bot workspace</span>
-              <h2 className="hero-title">Quản lý tri thức bot theo cách dễ đọc và dễ test hơn.</h2>
-              <p className="hero-description">
-                Màn này được làm lại theo hướng “vừa cấu hình vừa kiểm thử” trong cùng một không gian.
-                Bạn có thể rà nhanh thư viện FAQ, xem nhóm intent nổi bật và test phản hồi bot ngay lập tức
-                mà không bị cảm giác một trang quản trị quá kỹ thuật.
-              </p>
+              <h2 className="hero-title">Thư viện FAQ</h2>
+              <p className="hero-description">Quản lý FAQ và kiểm thử phản hồi bot.</p>
 
               <div className="hero-actions">
                 <div className="search-bar" style={{ minWidth: 320 }}>
@@ -465,15 +461,6 @@ export default function ChatbotPage() {
                     ))
                   )}
                 </div>
-              </div>
-
-              <div className="panel-card">
-                <div className="panel-title">Cách bot đang hoạt động</div>
-                <ul className="panel-list">
-                  <li>Bot ưu tiên dò pattern FAQ trước để phản hồi nhanh và rẻ.</li>
-                  <li>Nếu FAQ không khớp, hệ thống mới fallback sang AI để tạo câu trả lời.</li>
-                  <li>Nếu vẫn không xử lý được, bot trả về hướng handoff cho nhân viên tư vấn.</li>
-                </ul>
               </div>
             </aside>
           </div>
